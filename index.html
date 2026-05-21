@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>SQL JOINs Avançado</title>
+
+<style>
+
+:root{
+  --bg:#020617;
+  --card:#0f172a;
+  --card2:#111827;
+  --primary:#38bdf8;
+  --secondary:#0ea5e9;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --success:#22c55e;
+  --danger:#ef4444;
+  --warning:#facc15;
+  --border:#1e293b;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Inter, Arial, sans-serif;
+}
+
+body{
+  background:linear-gradient(to bottom,#020617,#071126,#020617);
+  color:var(--text);
+  overflow-x:hidden;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+header{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:40px;
+  position:relative;
+}
+
+header::before{
+  content:"";
+  position:absolute;
+  width:700px;
+  height:700px;
+  background:radial-gradient(circle,var(--primary),transparent 70%);
+  opacity:.15;
+  filter:blur(80px);
+}
+
+.hero{
+  position:relative;
+  z-index:2;
+  max-width:1000px;
+}
+
+.hero h1{
+  font-size:5rem;
+  margin-bottom:20px;
+  background:linear-gradient(to right,#38bdf8,#7dd3fc,#f0f9ff);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.hero p{
+  font-size:1.3rem;
+  color:var(--muted);
+  margin-bottom:40px;
+  line-height:1.8;
+}
+
+.btn{
+  background:linear-gradient(135deg,#38bdf8,#0ea5e9);
+  border:none;
+  padding:16px 35px;
+  border-radius:12px;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.3s;
+  font-size:1rem;
+}
+
+.btn:hover{
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:0 10px 25px rgba(14,165,233,.4);
+}
+
+section{
+  padding:90px 10%;
+}
+
+.section-title{
+  font-size:3rem;
+  margin-bottom:20px;
+  color:#fff;
+}
+
+.section-sub{
+  color:var(--muted);
+  margin-bottom:50px;
+  font-size:1.1rem;
+}
+
+.card{
+  background:rgba(15,23,42,.9);
+  border:1px solid rgba(255,255,255,.05);
+  border-radius:25px;
+  padding:40px;
+  margin-bottom:50px;
+  backdrop-filter:blur(10px);
+  box-shadow:0 20px 40px rgba(0,0,0,.35);
+}
+
+.card h3{
+  font-size:2rem;
+  color:var(--primary);
+  margin-bottom:20px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:20px;
+}
+
+.box{
+  background:#0b1220;
+  border:1px solid var(--border);
+  padding:20px;
+  border-radius:16px;
+}
+
+.box h4{
+  margin-bottom:15px;
+  color:#7dd3fc;
+}
+
+.code-container{
+  position:relative;
+  margin-top:20px;
+}
+
+.code{
+  background:#000814;
+  color:#22c55e;
+  padding:25px;
+  border-radius:15px;
+  overflow:auto;
+  line-height:1.7;
+  border:1px solid #0f172a;
+}
+
+.copy-btn{
+  position:absolute;
+  top:10px;
+  right:10px;
+  background:#0ea5e9;
+  color:white;
+  border:none;
+  padding:10px 14px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.copy-btn:hover{
+  background:#0284c7;
+}
+
+.summary{
+  margin-top:25px;
+  padding:20px;
+  border-left:4px solid var(--primary);
+  background:#071120;
+  border-radius:10px;
+}
+
+.summary h5{
+  margin-bottom:10px;
+  color:#7dd3fc;
+}
+
+.table-wrapper{
+  overflow:auto;
+  margin-top:20px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+table th{
+  background:#0ea5e9;
+  padding:15px;
+}
+
+table td{
+  padding:15px;
+  border:1px solid #1e293b;
+  text-align:center;
+}
+
+.tag{
+  display:inline-block;
+  padding:8px 12px;
+  border-radius:999px;
+  font-size:.9rem;
+  font-weight:bold;
+}
+
+.success{
+  background:rgba(34,197,94,.15);
+  color:#22c55e;
+}
+
+.warning{
+  background:rgba(250,204,21,.15);
+  color:#facc15;
+}
+
+.danger{
+  background:rgba(239,68,68,.15);
+  color:#ef4444;
+}
+
+.join-diagram{
+  margin-top:30px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.circle{
+  width:220px;
+  height:220px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  font-weight:bold;
+  font-size:1.2rem;
+}
+
+.left-circle{
+  background:rgba(56,189,248,.3);
+  border:2px solid #38bdf8;
+  animation:pulse 3s infinite;
+}
+
+.right-circle{
+  background:rgba(14,165,233,.3);
+  border:2px solid #0ea5e9;
+  margin-left:-90px;
+  animation:pulse 3s infinite;
+}
+
+.intersection{
+  position:absolute;
+  width:100px;
+  height:100px;
+  background:rgba(250,204,21,.4);
+  border-radius:50%;
+  left:120px;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.03);}
+  100%{transform:scale(1);}
+}
+
+.quiz{
+  margin-top:30px;
+}
+
+.question{
+  margin-bottom:30px;
+}
+
+.option{
+  background:#0b1220;
+  border:1px solid #1e293b;
+  padding:15px;
+  border-radius:12px;
+  margin-top:10px;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.option:hover{
+  border-color:#38bdf8;
+  transform:translateX(5px);
+}
+
+.correct{
+  background:rgba(34,197,94,.2);
+  border-color:#22c55e;
+}
+
+.wrong{
+  background:rgba(239,68,68,.2);
+  border-color:#ef4444;
+}
+
+footer{
+  padding:50px;
+  text-align:center;
+  color:#64748b;
+}
+
+.floating{
+  position:fixed;
+  bottom:30px;
+  right:30px;
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  border:none;
+  background:#38bdf8;
+  color:white;
+  font-size:1.5rem;
+  cursor:pointer;
+  box-shadow:0 10px 20px rgba(0,0,0,.5);
+}
+
+.highlight{
+  color:#facc15;
+  font-weight:bold;
+}
+
+@media(max-width:768px){
+
+  .hero h1{
+    font-size:3rem;
+  }
+
+  .section-title{
+    font-size:2rem;
+  }
+
+  .card{
+    padding:25px;
+  }
+
+  .left-circle,
+  .right-circle{
+    width:170px;
+    height:170px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+  <div class="hero">
+
+    <h1>SQL JOINs Avançado</h1>
+
+    <p>
+      Aprenda INNER JOIN, LEFT JOIN, RIGHT JOIN e FULL JOIN
+      com exemplos reais, edge cases, diagramas animados,
+      tabelas interativas e quiz técnico.
+    </p>
+
+    <button class="btn" onclick="goContent()">
+      Explorar Guia
+    </button>
+
+  </div>
+
+</header>
+
+<section id="content">
+
+  <h2 class="section-title">O que é JOIN?</h2>
+
+  <p class="section-sub">
+    JOIN é utilizado para relacionar tabelas em bancos relacionais.
+    É um dos conceitos mais importantes em SQL.
+  </p>
+
+  <div class="card">
+
+    <div class="grid">
+
+      <div class="box">
+        <h4>Exemplo Real</h4>
+        <p>
+          Um e-commerce possui:
+        </p>
+
+        <ul style="margin-left:20px;margin-top:15px;">
+          <li>Tabela clientes</li>
+          <li>Tabela pedidos</li>
+          <li>Tabela pagamentos</li>
+        </ul>
+
+        <p style="margin-top:15px;">
+          JOIN conecta esses dados.
+        </p>
+      </div>
+
+      <div class="box">
+        <h4>Problema sem JOIN</h4>
+
+        <p>
+          Sem JOIN você precisaria:
+        </p>
+
+        <ul style="margin-left:20px;margin-top:15px;">
+          <li>Fazer múltiplas consultas</li>
+          <li>Relacionar manualmente</li>
+          <li>Aumentar custo computacional</li>
+        </ul>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- INNER JOIN -->
+
+  <div class="card">
+
+    <h3>INNER JOIN</h3>
+
+    <p>
+      Retorna apenas registros que existem nas duas tabelas.
+    </p>
+
+    <div class="join-diagram">
+
+      <div class="circle left-circle">
+        Clientes
+      </div>
+
+      <div class="circle right-circle">
+        <div class="intersection"></div>
+        Pedidos
+      </div>
+
+    </div>
+
+    <div class="summary">
+
+      <h5>Resumo Simples</h5>
+
+      <p>
+        INNER JOIN pega apenas o que combina entre as tabelas.
+      </p>
+
+    </div>
+
+    <div class="summary">
+
+      <h5>Explicação Técnica</h5>
+
+      <p>
+        O banco realiza a interseção lógica entre os registros usando
+        uma condição ON.
+      </p>
+
+    </div>
+
+    <div class="code-container">
+
+<button class="copy-btn" onclick="copyCode(this)">
+Copiar
+</button>
+
+<pre class="code">
+SELECT
+    c.id,
+    c.nome,
+    p.id AS pedido_id,
+    p.valor
+FROM clientes c
+INNER JOIN pedidos p
+    ON c.id = p.id_cliente;
+</pre>
+
+    </div>
+
+    <h4 style="margin-top:30px;">Caso Real</h4>
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <tr>
+          <th>Cliente</th>
+          <th>Pedido</th>
+          <th>Valor</th>
+        </tr>
+
+        <tr>
+          <td>João</td>
+          <td>#1001</td>
+          <td>R$ 250</td>
+        </tr>
+
+      </table>
+
+    </div>
+
+    <h4 style="margin-top:30px;">Edge Case</h4>
+
+    <div class="code-container">
+
+<button class="copy-btn" onclick="copyCode(this)">
+Copiar
+</button>
+
+<pre class="code">
+SELECT c.nome, p.valor
+FROM clientes c
+INNER JOIN pedidos p
+ON c.id = p.id_cliente
+WHERE p.valor > 10000;
+</pre>
+
+    </div>
+
+    <p style="margin-top:15px;">
+      Se não existir pedido acima de 10 mil,
+      o resultado será vazio.
+    </p>
+
+    <div style="margin-top:20px;">
+      <span class="tag success">MySQL</span>
+      <span class="tag success">MariaDB</span>
+      <span class="tag success">PostgreSQL</span>
+      <span class="tag success">SQL Server</span>
+      <span class="tag success">SQLite</span>
+    </div>
+
+  </div>
+
+  <!-- LEFT JOIN -->
+
+  <div class="card">
+
+    <h3>LEFT JOIN</h3>
+
+    <p>
+      Retorna todos os dados da tabela esquerda,
+      mesmo sem correspondência.
+    </p>
+
+    <div class="summary">
+
+      <h5>Resumo Simples</h5>
+
+      <p>
+        Traz tudo da esquerda e o que existir da direita.
+      </p>
+
+    </div>
+
+    <div class="summary">
+
+      <h5>Explicação Técnica</h5>
+
+      <p>
+        Registros sem correspondência recebem NULL.
+      </p>
+
+    </div>
+
+    <div class="code-container">
+
+<button class="copy-btn" onclick="copyCode(this)">
+Copiar
+</button>
+
+<pre class="code">
+SELECT
+    u.nome,
+    p.titulo
+FROM usuarios u
+LEFT JOIN posts p
+    ON u.id = p.usuario_id;
+</pre>
+
+    </div>
+
+    <h4 style="margin-top:30px;">Edge Case</h4>
+
+    <div class="code-container">
+
+<button class="copy-btn" onclick="copyCode(this)">
+Copiar
+</button>
+
+<pre class="code">
+SELECT
+    u.nome,
+    p.titulo
+FROM usuarios u
+LEFT JOIN posts p
+ON u.id = p.usuario_id
+WHERE p.id IS NULL;
+</pre>
+
+    </div>
+
+    <p style="margin-top:15px;">
+      Muito usado para encontrar registros órfãos.
+    </p>
+
+  </div>
+
+  <!-- RIGHT JOIN -->
+
+  <div class="card">
+
+    <h3>RIGHT JOIN</h3>
+
+    <p>
+      Retorna todos os registros da tabela direita.
+    </p>
+
+    <div class="summary">
+
+      <h5>Resumo Simples</h5>
+
+      <p>
+        É o inverso do LEFT JOIN.
+      </p>
+
+    </div>
+
+    <div class="summary">
+
+      <h5>Explicação Técnica</h5>
+
+      <p>
+        Prioriza os registros da tabela direita.
+      </p>
+
+    </div>
+
+    <div class="code-container">
+
+<button class="copy-btn" onclick="copyCode(this)">
+Copiar
+</button>
+
+<pre class="code">
+SELECT
+    v.id,
+    f.nome
+FROM funcionarios f
+RIGHT JOIN vendas v
+ON f.id = v.funcionario_id;
+</pre>
+
+    </div>
+
+    <h4 style="margin-top:30px;">Edge Case</h4>
+
+    <p>
+      SQLite não suporta RIGHT JOIN.
+    </p>
+
+    <div class="code-container">
+
+<button class="copy-btn" onclick="copyCode(this)">
+Copiar
+</button>
+
+<pre class="code">
+-- Alternativa usando LEFT JOIN invertido
+
+SELECT
+    v.id,
+    f.nome
+FROM vendas v
+LEFT JOIN funcionarios f
+ON f.id = v.funcionario_id;
+</pre>
+
+    </div>
+
+  </div>
+
+  <!-- FULL JOIN -->
+
+  <div class="card">
+
+    <h3>FULL JOIN</h3>
+
+    <p>
+      Retorna todos os registros das duas tabelas.
+    </p>
+
+    <div class="summary">
+
+      <h5>Resumo Simples</h5>
+
+      <p>
+        Junta tudo mesmo sem correspondência.
+      </p>
+
+    </div>
+
+    <div class="summary">
+
+      <h5>Explicação Técnica</h5>
+
+      <p>
+        Combina LEFT + RIGHT JOIN simultaneamente.
+      </p>
+
+    </div>
+
+    <div class="code-container">
+
+<button class="copy-btn" onclick="copyCode(this)">
+Copiar
+</button>
+
+<pre class="code">
+SELECT
+    a.nome,
+    b.projeto
+FROM arquitetos a
+FULL JOIN projetos b
+ON a.id = b.arquiteto_id;
+</pre>
+
+    </div>
+
+    <h4 style="margin-top:30px;">Problema no MySQL/MariaDB</h4>
+
+    <div style="margin-top:20px;">
+      <span class="tag warning">MySQL não suporta FULL JOIN</span>
+    </div>
+
+    <div class="code-container">
+
+<button class="copy-btn" onclick="copyCode(this)">
+Copiar
+</button>
+
+<pre class="code">
+SELECT *
+FROM arquitetos a
+LEFT JOIN projetos p
+ON a.id = p.arquiteto_id
+
+UNION
+
+SELECT *
+FROM arquitetos a
+RIGHT JOIN projetos p
+ON a.id = p.arquiteto_id;
+</pre>
+
+    </div>
+
+  </div>
+
+  <!-- INTERACTIVE TABLE -->
+
+  <div class="card">
+
+    <h3>Tabela Interativa</h3>
+
+    <p>
+      Clique para alternar entre os JOINs.
+    </p>
+
+    <div style="margin-top:30px;display:flex;gap:10px;flex-wrap:wrap;">
+
+      <button class="btn" onclick="changeJoin('inner')">
+        INNER
+      </button>
+
+      <button class="btn" onclick="changeJoin('left')">
+        LEFT
+      </button>
+
+      <button class="btn" onclick="changeJoin('right')">
+        RIGHT
+      </button>
+
+      <button class="btn" onclick="changeJoin('full')">
+        FULL
+      </button>
+
+    </div>
+
+    <div class="table-wrapper">
+
+      <table id="joinTable">
+
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- QUIZ -->
+
+  <div class="card">
+
+    <h3>Quiz SQL JOIN</h3>
+
+    <div class="quiz">
+
+      <div class="question">
+
+        <h4>
+          Qual JOIN retorna apenas registros correspondentes?
+        </h4>
+
+        <div class="option" onclick="checkAnswer(this,true)">
+          INNER JOIN
+        </div>
+
+        <div class="option" onclick="checkAnswer(this,false)">
+          LEFT JOIN
+        </div>
+
+      </div>
+
+      <div class="question">
+
+        <h4>
+          Qual JOIN não existe nativamente no MySQL?
+        </h4>
+
+        <div class="option" onclick="checkAnswer(this,false)">
+          LEFT JOIN
+        </div>
+
+        <div class="option" onclick="checkAnswer(this,true)">
+          FULL JOIN
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- COMPATIBILITY -->
+
+  <div class="card">
+
+    <h3>Compatibilidade</h3>
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <tr>
+          <th>Banco</th>
+          <th>INNER</th>
+          <th>LEFT</th>
+          <th>RIGHT</th>
+          <th>FULL</th>
+        </tr>
+
+        <tr>
+          <td>MySQL</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>❌</td>
+        </tr>
+
+        <tr>
+          <td>MariaDB</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>❌</td>
+        </tr>
+
+        <tr>
+          <td>PostgreSQL</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>✅</td>
+        </tr>
+
+        <tr>
+          <td>SQLite</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>❌</td>
+          <td>❌</td>
+        </tr>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</section>
+
+<footer>
+
+  <p>
+    SQL JOINs Advanced Guide • Dark UI • Interactive Learning
+  </p>
+
+</footer>
+
+<button class="floating" onclick="topPage()">
+↑
+</button>
+
+<script>
+
+function goContent(){
+  document.getElementById("content")
+  .scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+function topPage(){
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+}
+
+function copyCode(button){
+
+  const code =
+    button.nextElementSibling.innerText;
+
+  navigator.clipboard.writeText(code);
+
+  button.innerText = "Copiado!";
+
+  setTimeout(()=>{
+    button.innerText = "Copiar";
+  },2000);
+
+}
+
+function checkAnswer(element,correct){
+
+  if(correct){
+    element.classList.add("correct");
+  }else{
+    element.classList.add("wrong");
+  }
+
+}
+
+function changeJoin(type){
+
+  const table =
+    document.getElementById("joinTable");
+
+  let html = "";
+
+  if(type === "inner"){
+
+    html = `
+      <tr>
+        <th>Cliente</th>
+        <th>Pedido</th>
+      </tr>
+
+      <tr>
+        <td>João</td>
+        <td>Notebook</td>
+      </tr>
+    `;
+
+  }
+
+  if(type === "left"){
+
+    html = `
+      <tr>
+        <th>Cliente</th>
+        <th>Pedido</th>
+      </tr>
+
+      <tr>
+        <td>Maria</td>
+        <td>NULL</td>
+      </tr>
+
+      <tr>
+        <td>João</td>
+        <td>Notebook</td>
+      </tr>
+    `;
+
+  }
+
+  if(type === "right"){
+
+    html = `
+      <tr>
+        <th>Cliente</th>
+        <th>Pedido</th>
+      </tr>
+
+      <tr>
+        <td>NULL</td>
+        <td>Pedido sem cliente</td>
+      </tr>
+    `;
+
+  }
+
+  if(type === "full"){
+
+    html = `
+      <tr>
+        <th>Cliente</th>
+        <th>Pedido</th>
+      </tr>
+
+      <tr>
+        <td>Maria</td>
+        <td>NULL</td>
+      </tr>
+
+      <tr>
+        <td>NULL</td>
+        <td>Pedido órfão</td>
+      </tr>
+
+      <tr>
+        <td>João</td>
+        <td>Notebook</td>
+      </tr>
+    `;
+
+  }
+
+  table.innerHTML = html;
+
+}
+
+changeJoin("inner");
+
+console.log("SQL JOIN Advanced Landing Page loaded.");
+
+</script>
+
+</body>
+</html>
